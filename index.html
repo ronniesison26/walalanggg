@@ -112,6 +112,10 @@ html,body{height:var(--h,100%)}
 body{position:relative;width:100%;overflow:hidden}
 canvas,#nav,#count,#music,.floor{position:absolute}
 @media(max-width:480px){#vol{display:none}#music{right:8px}}
+#hint{position:absolute;z-index:10;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 66px);font:600 .85rem var(--head);color:var(--gold);background:rgba(10,14,34,.8);padding:5px 14px;border-radius:999px;pointer-events:none;white-space:nowrap;animation:pulse 1.8s ease-in-out infinite}
+#hint.off{display:none}
+@keyframes pulse{50%{opacity:.4}}
+#book{position:absolute;inset:0;cursor:pointer}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important;transition-duration:.01s!important}}
 </style>
 </head>
@@ -133,6 +137,7 @@ canvas,#nav,#count,#music,.floor{position:absolute}
 <div class="floor"></div>
 <canvas id="snow"></canvas><canvas id="fw"></canvas>
 <div id="count" aria-live="polite">1 / 8</div>
+<div id="hint">Tap anywhere to continue</div>
 <div id="music"><button id="mt" aria-label="Music on or off">🔇</button><input id="vol" type="range" min="0" max="100" value="45" aria-label="Volume"></div>
 
 <main id="book">
@@ -262,6 +267,7 @@ function go(i){if(i<0||i>=N||i===cur)return;
  [...dots.children].forEach((d,k)=>d.classList.toggle('on',k===cur));
  sfx(cur===N-1?'end':'reveal');
  fwOn=cur===N-1;if(fwOn)burst(3);
+ const hn=$('hint');hn.classList.toggle('off',cur===N-1);hn.textContent=cur===1?'Tap the envelope to open it':'Tap anywhere to continue';
  if(location.hash!=='#p'+(cur+1))history.replaceState(null,'','#p'+(cur+1));}
 $('back').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur+1);
 document.querySelectorAll('[data-next]').forEach(b=>b.addEventListener('click',()=>{sfx('click');go(cur+1)}));
@@ -273,6 +279,10 @@ addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'&&e.target.type!=='r
 function openEnv(){if(busy)return;busy=true;$('env').classList.add('open');sfx('open');
  setTimeout(()=>{go(2);busy=false;setTimeout(()=>$('env').classList.remove('open'),800)},1000)}
 $('env').onclick=openEnv;$('openBtn').onclick=openEnv;
+$('book').addEventListener('click',e=>{if(e.target.closest('button,input,a,.globe'))return;sfx('click');if(cur===1)openEnv();else if(cur<N-1)go(cur+1)});
+let tx=null;
+$('book').addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});
+$('book').addEventListener('touchend',e=>{if(tx===null)return;const d=e.changedTouches[0].clientX-tx;tx=null;if(Math.abs(d)>60){if(d<0)go(cur+1);else go(cur-1)}},{passive:true});
 
 
 /* ---------- wish generator ---------- */
