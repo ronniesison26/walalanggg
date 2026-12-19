@@ -108,6 +108,10 @@ h1,h2{text-wrap:balance}
  .btn{padding:12px 22px}
 }
 @media(max-height:520px){.page{padding-top:56px}.floor{height:40px}}
+html,body{height:var(--h,100%)}
+body{position:relative;width:100%;overflow:hidden}
+canvas,#nav,#count,#music,.floor{position:absolute}
+@media(max-width:480px){#vol{display:none}#music{right:8px}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important;transition-duration:.01s!important}}
 </style>
 </head>
@@ -224,6 +228,8 @@ h1,h2{text-wrap:balance}
 const pages=[...document.querySelectorAll('.page')],N=pages.length;
 let cur=0,busy=false;
 const $=id=>document.getElementById(id);
+function fit(){const v=window.visualViewport;const h=Math.min(innerHeight,v&&v.height?v.height:innerHeight);document.documentElement.style.setProperty('--h',h+'px')}
+fit();addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,300));
 function store(k,v){try{if(v===undefined)return sessionStorage.getItem(k);sessionStorage.setItem(k,v)}catch(e){return null}}
 
 /* ---------- audio (synthesized, no files) ---------- */
